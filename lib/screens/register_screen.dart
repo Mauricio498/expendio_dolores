@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/models.dart';
+import '../data/demo_store.dart';
 import '../shared/widgets.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -16,7 +16,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       email = TextEditingController(),
       pass = TextEditingController(),
       confirm = TextEditingController();
-  Role role = Role.client;
   @override
   void dispose() {
     name.dispose();
@@ -27,18 +26,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void validateForm() {
+  void register() {
     if (!form.currentState!.validate()) {
       feedback(context, 'Hay datos por corregir.', error: true);
       return;
     }
-    feedback(context, 'Los datos son válidos. Es solo una demostración.');
+    final ok = DemoStore.instance.registerClient(
+      name.text,
+      phone.text,
+      email.text,
+      pass.text,
+    );
+    if (!ok) {
+      feedback(context, 'Ya existe una cuenta con ese correo.', error: true);
+      return;
+    }
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Formulario válido'),
-        content: Text(
-          'El registro para ${role.label.toLowerCase()} es válido. No se creó ni guardó ninguna cuenta.',
+        title: const Text('Cuenta de demostración creada'),
+        content: const Text(
+          'La cuenta de cliente se agregó a la memoria de esta ejecución. No se almacena en una base de datos y se perderá al cerrar la aplicación.',
         ),
         actions: [
           TextButton(
@@ -55,26 +63,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Registro')),
+    appBar: AppBar(title: const Text('Registro de cliente')),
     body: Form(
       key: form,
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const Heading(
-            'Crear cuenta',
-            'Formulario de demostración para los perfiles de Expendio Dolores.',
+            'Crear cuenta de cliente',
+            'Las cuentas de Personal, Repartidor y Administrador solo se crean desde administración.',
           ),
-          const SizedBox(height: 18),
-          DropdownButtonFormField<Role>(
-            value: role,
-            decoration: const InputDecoration(labelText: 'Tipo de perfil'),
-            items: Role.values
-                .map((r) => DropdownMenuItem(value: r, child: Text(r.label)))
-                .toList(),
-            onChanged: (v) => setState(() => role = v ?? Role.client),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           TextFormField(
             controller: name,
             decoration: const InputDecoration(labelText: 'Nombre completo'),
@@ -82,7 +81,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ? 'Ingresa un nombre válido.'
                 : null,
           ),
-          const SizedBox(height: 12),
           TextFormField(
             controller: phone,
             keyboardType: TextInputType.phone,
@@ -92,7 +90,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ? 'Ingresa un teléfono de 10 dígitos.'
                 : null,
           ),
-          const SizedBox(height: 12),
           TextFormField(
             controller: email,
             keyboardType: TextInputType.emailAddress,
@@ -103,7 +100,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ? 'Ingresa un correo válido.'
                 : null,
           ),
-          const SizedBox(height: 12),
           TextFormField(
             controller: pass,
             obscureText: true,
@@ -111,7 +107,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             validator: (v) =>
                 v == null || v.length < 6 ? 'Usa al menos 6 caracteres.' : null,
           ),
-          const SizedBox(height: 12),
           TextFormField(
             controller: confirm,
             obscureText: true,
@@ -123,9 +118,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           const SizedBox(height: 18),
           PrimaryButton(
-            text: 'Validar registro',
-            icon: Icons.check_circle_outline,
-            onPressed: validateForm,
+            text: 'Crear cuenta demo',
+            icon: Icons.person_add_alt_1,
+            onPressed: register,
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Alcance de prototipo: sin servidor ni base de datos. Las contraseñas se mantienen en memoria y no son adecuadas para uso real.',
+            style: TextStyle(color: muted, fontSize: 12),
           ),
         ],
       ),

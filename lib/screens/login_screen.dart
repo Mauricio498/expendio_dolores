@@ -12,6 +12,44 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  Future<void> _recover(BuildContext context) async {
+    final c = TextEditingController(text: email.text);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Recuperar acceso'),
+        content: TextField(
+          controller: c,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(labelText: 'Correo de la cuenta'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final exists = DemoStore.instance.users.any(
+                (u) => u.email.toLowerCase() == c.text.trim().toLowerCase(),
+              );
+              Navigator.pop(ctx);
+              feedback(
+                context,
+                exists
+                    ? 'Esta versión no envía correos. Un administrador puede cambiar la contraseña desde Usuarios.'
+                    : 'No se encontró una cuenta con ese correo.',
+                error: !exists,
+              );
+            },
+            child: const Text('Continuar'),
+          ),
+        ],
+      ),
+    );
+    c.dispose();
+  }
+
   final keyForm = GlobalKey<FormState>();
   final email = TextEditingController(), password = TextEditingController();
   bool hide = true;
@@ -142,6 +180,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       MaterialPageRoute(builder: (_) => const RegisterScreen()),
                     ),
                     child: const Text('¿No tienes cuenta? Registrarse'),
+                  ),
+                  TextButton(
+                    onPressed: () => _recover(context),
+                    child: const Text('¿Olvidaste tu contraseña?'),
                   ),
                   const SizedBox(height: 12),
                   Container(
