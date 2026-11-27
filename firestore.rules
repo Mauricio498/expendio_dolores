@@ -1,0 +1,127 @@
+rules_version = '2';
+//  - Solo cuentas ACTIVAS operan.
+//  - El cliente solo ve sus pedidos, direcciones, carrito y notificaciones.
+//  - El repartidor solo ve los pedidos y entregas que tiene asignados.
+//  - El historial, las observaciones y las evidencias no se borran.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() { return request.auth != null; }
+    function perfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+    function activo() { return autenticado() && perfil().estado == 'activo'; }
+    function esAdmin() { return activo() && perfil().rol == 'administrador'; }
+    function esPersonal() {
+      return activo() && perfil().rol in ['personal', 'administrador'];
+    }
+    function esRepartidor() { return activo() && perfil().rol == 'repartidor'; }
+    function esCliente() { return activo() && perfil().rol == 'cliente'; }
+    function soy(uid) { return autenticado() && request.auth.uid == uid; }
+    function soloCambia(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+    // El historial de estados solo puede crecer.
+    function historialConservado() {
+      return request.resource.data.historial.size() >= resource.data.historial.size();
+    }
+
+    match /usuarios/{uid} {
+      // Cada quien lee su perfil (aunque esté suspendido, para ver el aviso).
+      allow read: if soy(uid) || esAdmin()
+        || (esPersonal() && resource.data.rol == 'repartidor');
+      // Registro propio: solo como CLIENTE ACTIVO. Las demás cuentas las crea el admin.
+      allow create: if esAdmin() || (soy(uid)
+        && request.resource.data.rol == 'cliente'
+        && request.resource.data.estado == 'activo');
+      allow update: if esAdmin()
+        || (soy(uid) && activo() && soloCambia(['nombre', 'telefono']));
+      allow delete: if false;
+    }
+
+    match /categorias/{id} {
+      allow read: if autenticado();
+      allow write: if esPersonal();
+    }
+
+    match /productos/{id} {
+      allow read: if autenticado();
+      allow write: if esPersonal();
+    }
+
+    match /contadores/{id} {
+      allow read: if activo();
+      allow create: if activo() && request.resource.data.valor == 1;
+      allow update: if activo() && request.resource.data.valor == resource.data.valor + 1;
+    }
+
+    match /carritos/{uid} {
+      allow read, write: if soy(uid) && esCliente();
+    }
+
+    match /direcciones/{id} {
+      allow read: if activo() && resource.data.usuarioId == request.auth.uid;
+      allow create: if esCliente() && request.resource.data.usuarioId == request.auth.uid;
+      allow update: if esCliente() && resource.data.usuarioId == request.auth.uid
+        && request.resource.data.usuarioId == request.auth.uid;
+      allow delete: if esCliente() && resource.data.usuarioId == request.auth.uid;
+    }
+
+    match /pedidos/{id} {
+      allow read: if esPersonal()
+        || (activo() && resource.data.clienteId == request.auth.uid)
+        || (activo() && resource.data.repartidorId == request.auth.uid);
+      allow create: if esCliente()
+        && request.resource.data.clienteId == request.auth.uid
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.historial.size() == 1;
+      allow update: if historialConservado() && (
+        (esPersonal() && soloCambia(['estado', 'historial', 'repartidorId']))
+        || (esCliente() && resource.data.clienteId == request.auth.uid
+            && resource.data.estado == 'pendiente'
+            && request.resource.data.estado == 'cancelado'
+            && soloCambia(['estado', 'historial', 'repartidorId']))
+        || (esRepartidor() && resource.data.repartidorId == request.auth.uid
+            && soloCambia(['estado', 'historial']))
+      );
+      allow delete: if false;
+    }
+
+    match /asignaciones/{id} {
+      allow read: if esPersonal()
+        || (esRepartidor() && resource.data.repartidorId == request.auth.uid);
+      allow create: if esPersonal();
+      allow update: if esPersonal()
+        || (esRepartidor() && resource.data.repartidorId == request.auth.uid
+            && soloCambia(['estado', 'horaSalida', 'horaEntrega', 'resultado', 'comentarioCierre']));
+      allow delete: if false;
+    }
+
+    match /observaciones/{id} {
+      allow read: if esPersonal()
+        || (esRepartidor() && resource.data.repartidorId == request.auth.uid);
+      allow create: if esRepartidor() && request.resource.data.repartidorId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /evidencias/{id} {
+      allow read: if esPersonal()
+        || (esRepartidor() && resource.data.repartidorId == request.auth.uid);
+      allow create: if esRepartidor()
+        && request.resource.data.repartidorId == request.auth.uid
+        && request.resource.data.tamanoBytes <= 716800
+        && request.resource.data.formato in ['jpg', 'jpeg', 'png'];
+      allow update, delete: if false;
+    }
+
+    match /notificaciones/{id} {
+      allow read: if activo() && resource.data.usuarioId == request.auth.uid;
+      // Las crea la app cuando ocurre un evento del pedido o la entrega.
+      allow create: if activo();
+      allow update: if activo() && resource.data.usuarioId == request.auth.uid
+        && soloCambia(['leida']);
+      allow delete: if false;
+    }
+  }
+}

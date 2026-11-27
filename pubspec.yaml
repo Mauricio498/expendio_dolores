@@ -1,19 +1,37 @@
 name: expendio_dolores
-description: "Version de prototipo previa a la implementacion de funcionalidad"
+description: "Expendio Dolores (PedidoLocal): pedidos y reparto de un expendio de pan en Dolores Hidalgo."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.2
+  sdk: ^3.8.0
 
 dependencies:
   flutter:
     sdk: flutter
+  firebase_core: ^4.1.0
+  firebase_auth: ^6.0.2
+  cloud_firestore: ^6.0.1
+  crypto: ^3.0.6
+  image_picker: ^1.2.0
+  flutter_map: ^8.2.1
+  latlong2: ^0.9.1
+  url_launcher: ^6.3.2
+  flutter_local_notifications: ^21.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icono.png"
+  adaptive_icon_background: "#07549A"
+  adaptive_icon_foreground: "assets/icon/icono_frente.png"
+  min_sdk_android: 24

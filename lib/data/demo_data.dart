@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/producto.dart';
 
-// Nombres y precios ilustrativos, no son una lista oficial del expendio.
+// Nombres y precios ilustrativos, solo demo.
 const productos = [
   Producto(
     nombre: 'Pan de caja',

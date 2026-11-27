@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "903123233092",
+    "project_id": "expendio-dolores",
+    "storage_bucket": "expendio-dolores.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:903123233092:android:518f5978c4f45588694f11",
+        "android_client_info": {
+          "package_name": "com.example.expendio_dolores"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTc0r6xYWHNmG7BQgeYe8IrPhKByKj59M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
