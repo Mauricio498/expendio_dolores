@@ -41,7 +41,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCTc0r6xYWHNmG7BQgeYe8IrPhKByKj59M',
+    apiKey: '-',
     appId: '1:903123233092:android:518f5978c4f45588694f11',
     messagingSenderId: '903123233092',
     projectId: 'expendio-dolores',
