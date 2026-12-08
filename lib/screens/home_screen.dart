@@ -604,7 +604,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             decoration: const InputDecoration(labelText: 'Presentación'),
           ),
           DropdownButtonFormField<String>(
-            value: category,
+            initialValue: category,
             decoration: const InputDecoration(labelText: 'Categoría'),
             items: DemoStore.instance.categories
                 .where((c) => c.active)
@@ -679,8 +679,9 @@ class _CartScreenState extends State<CartScreen> {
       final shipping = type == 'Entrega a domicilio' ? 15.0 : 0.0;
       final addresses = s.addresses;
       if (selectedAddress != null &&
-          !addresses.any((a) => a.id == selectedAddress))
+          !addresses.any((a) => a.id == selectedAddress)) {
         selectedAddress = null;
+      }
       return Scaffold(
         appBar: AppBar(
           title: const Text('Carrito'),
@@ -738,7 +739,7 @@ class _CartScreenState extends State<CartScreen> {
               ),
             if (items.isNotEmpty) ...[
               DropdownButtonFormField<String>(
-                value: type,
+                initialValue: type,
                 decoration: const InputDecoration(labelText: 'Tipo de entrega'),
                 items: const [
                   DropdownMenuItem(
@@ -756,7 +757,7 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: 8),
                 if (addresses.isNotEmpty)
                   DropdownButtonFormField<String>(
-                    value: selectedAddress,
+                    initialValue: selectedAddress,
                     decoration: const InputDecoration(
                       labelText: 'Dirección guardada',
                     ),
@@ -895,7 +896,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     builder: (context, _) {
       final u = DemoStore.instance.user!;
       var list = DemoStore.instance.visibleOrders;
-      if (widget.historyOnly)
+      if (widget.historyOnly) {
         list = list
             .where(
               (o) => [
@@ -905,8 +906,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
               ].contains(o.status),
             )
             .toList();
-      if (status != 'Todos')
+      }
+      if (status != 'Todos') {
         list = list.where((o) => o.status.label == status).toList();
+      }
       return Scaffold(
         appBar: AppBar(
           title: Text(widget.historyOnly ? 'Historial' : 'Pedidos'),
@@ -922,7 +925,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
-              value: status,
+              initialValue: status,
               decoration: const InputDecoration(
                 labelText: 'Filtrar por estado',
               ),
@@ -962,21 +965,23 @@ class OrderDetailScreen extends StatelessWidget {
     builder: (context, _) {
       final s = DemoStore.instance;
       final found = s.orders.where((o) => o.id == orderId);
-      if (found.isEmpty)
+      if (found.isEmpty) {
         return const Scaffold(
           body: Center(child: Text('Pedido no disponible')),
         );
+      }
       final o = found.first;
       final u = s.user!;
       final canManage = u.role == Role.staff || u.role == Role.admin;
       final canDeliver = u.role == Role.courier && o.courierId == u.id;
       final canSee = u.role != Role.client || o.customerId == u.id;
-      if (!canSee)
+      if (!canSee) {
         return const Scaffold(
           body: Center(
             child: Text('No tienes permiso para consultar este pedido.'),
           ),
         );
+      }
       return Scaffold(
         appBar: AppBar(title: Text('Pedido ${o.id}')),
         body: ListView(
@@ -1027,15 +1032,14 @@ class OrderDetailScreen extends StatelessWidget {
               ),
               DropdownButtonFormField<OrderStatus>(
                 key: ValueKey(o.status),
-                value: o.status,
+                initialValue: o.status,
                 items:
-                    [
+                    {
                           o.status,
                           ...OrderStatus.values.where(
                             (st) => s.transitionAllowed(o.status, st),
                           ),
-                        ]
-                        .toSet()
+                        }
                         .map(
                           (st) => DropdownMenuItem(
                             value: st,
@@ -1117,7 +1121,7 @@ Future<void> _closeDelivery(BuildContext context, DemoOrder o) async {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
-                value: result,
+                initialValue: result,
                 items:
                     const [
                           'ENTREGADA',
@@ -1130,7 +1134,7 @@ Future<void> _closeDelivery(BuildContext context, DemoOrder o) async {
                 onChanged: (v) => set(() => result = v ?? result),
               ),
               DropdownButtonFormField<String>(
-                value: type,
+                initialValue: type,
                 items:
                     const [
                           'CLIENTE_AUSENTE',
@@ -1304,7 +1308,7 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
           Text('Pedido ${widget.order.id}'),
           Text(widget.order.address),
           DropdownButtonFormField<String?>(
-            value: courier,
+            initialValue: courier,
             decoration: const InputDecoration(labelText: 'Repartidor'),
             items: [
               const DropdownMenuItem<String?>(
@@ -1664,13 +1668,14 @@ class NotificationsScreen extends StatelessWidget {
                       ),
                 onTap: () {
                   DemoStore.instance.markRead(n);
-                  if (DemoStore.instance.orders.any((o) => o.id == n.orderId))
+                  if (DemoStore.instance.orders.any((o) => o.id == n.orderId)) {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => OrderDetailScreen(orderId: n.orderId),
                       ),
                     );
+                  }
                 },
               ),
             ),
@@ -1899,7 +1904,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
                 v == null || !v.contains('@') ? 'Correo inválido' : null,
           ),
           DropdownButtonFormField<Role>(
-            value: role,
+            initialValue: role,
             decoration: const InputDecoration(labelText: 'Rol'),
             items: Role.values
                 .map((r) => DropdownMenuItem(value: r, child: Text(r.label)))
@@ -1907,7 +1912,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
             onChanged: (v) => setState(() => role = v ?? role),
           ),
           DropdownButtonFormField<AccountStatus>(
-            value: status,
+            initialValue: status,
             decoration: const InputDecoration(labelText: 'Estado'),
             items: AccountStatus.values
                 .map((s) => DropdownMenuItem(value: s, child: Text(s.label)))

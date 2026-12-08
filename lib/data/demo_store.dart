@@ -272,8 +272,9 @@ class DemoStore extends ChangeNotifier {
     }
     if (found == null ||
         found.password != pass ||
-        found.status != AccountStatus.active)
+        found.status != AccountStatus.active) {
       return false;
+    }
     user = found;
     notifyListeners();
     return true;
@@ -286,8 +287,9 @@ class DemoStore extends ChangeNotifier {
   }
 
   bool registerClient(String name, String phone, String email, String pass) {
-    if (users.any((u) => u.email.toLowerCase() == email.trim().toLowerCase()))
+    if (users.any((u) => u.email.toLowerCase() == email.trim().toLowerCase())) {
       return false;
+    }
     users.add(
       DemoUser(
         id: 'u-new-${_nextUser++}',
@@ -304,10 +306,11 @@ class DemoStore extends ChangeNotifier {
 
   void saveUser(DemoUser user) {
     final i = users.indexWhere((u) => u.id == user.id);
-    if (i < 0)
+    if (i < 0) {
       users.add(user);
-    else
+    } else {
       users[i] = user;
+    }
     notifyListeners();
   }
 
@@ -339,10 +342,12 @@ class DemoStore extends ChangeNotifier {
   List<DemoOrder> get visibleOrders {
     final u = user;
     if (u == null) return [];
-    if (u.role == Role.client)
+    if (u.role == Role.client) {
       return orders.where((o) => o.customerId == u.id).toList();
-    if (u.role == Role.courier)
+    }
+    if (u.role == Role.courier) {
       return orders.where((o) => o.courierId == u.id).toList();
+    }
     return List.unmodifiable(orders);
   }
 
@@ -387,8 +392,9 @@ class DemoStore extends ChangeNotifier {
   }
 
   bool transitionAllowed(OrderStatus from, OrderStatus to) {
-    if (to == OrderStatus.cancelled)
+    if (to == OrderStatus.cancelled) {
       return [OrderStatus.pending, OrderStatus.confirmed].contains(from);
+    }
     return switch (from) {
       OrderStatus.pending => to == OrderStatus.confirmed,
       OrderStatus.confirmed => to == OrderStatus.preparing,
@@ -496,10 +502,11 @@ class DemoStore extends ChangeNotifier {
         x.primary = false;
       }
     final i = addresses.indexWhere((x) => x.id == a.id);
-    if (i < 0)
+    if (i < 0) {
       addresses.add(a);
-    else
+    } else {
       addresses[i] = a;
+    }
     notifyListeners();
   }
 
@@ -511,10 +518,11 @@ class DemoStore extends ChangeNotifier {
 
   void saveProduct(Product p) {
     final i = products.indexWhere((x) => x.id == p.id);
-    if (i < 0)
+    if (i < 0) {
       products.add(p);
-    else
+    } else {
       products[i] = p;
+    }
     notifyListeners();
   }
 
@@ -531,10 +539,11 @@ class DemoStore extends ChangeNotifier {
   String nextProductId() => 'p${_nextProduct++}';
   void saveCategory(ProductCategory c) {
     final i = categories.indexWhere((x) => x.id == c.id);
-    if (i < 0)
+    if (i < 0) {
       categories.add(c);
-    else
+    } else {
       categories[i] = c;
+    }
     notifyListeners();
   }
 
